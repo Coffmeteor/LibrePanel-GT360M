@@ -363,6 +363,13 @@ guess one. A `libre-panel devices` listing and the product's name in a
 ["panel support" issue](https://github.com/syntensa/libre-panel/issues/new?template=panel_support.yml)
 help.
 
+## PCCOOLER GT360M
+
+The experimental `pccooler-gt360m` profile drives the 2.8-inch, 320×240 LCD over USB HID
+(`1d6b:013d`, product string `USB Display Device`). Set `device.model = "pccooler-gt360m"`
+to select it explicitly. It uses the CPS-Display wake sequence and sends numbered JPEG frames.
+Close CPS-Display before opening the LCD in Libre Panel.
+
 ## AIGO
 
 | Model id | Size | Resolution (landscape) | Connection | Driver |

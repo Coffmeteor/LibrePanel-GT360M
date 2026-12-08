@@ -75,7 +75,7 @@ fn other(
             let mut driver = lp_devices::thermalright::Trofeo::new(model);
             driver.open().map(|()| Box::new(driver) as Box<dyn Driver>)
         }
-        "usb-aigo" => {
+        "usb-aigo" | "usb-cps" => {
             let mut driver = lp_devices::aigo::Aigo::new(model);
             driver.open().map(|()| Box::new(driver) as Box<dyn Driver>)
         }

@@ -34,6 +34,7 @@ PROTOCOLS = {
     "usb-beada": "USB bulk (VID 0x4E58), BeadaPanel's Panel-Link, 16-bit frames",
     "usb-nzxt": "USB bulk and HID (VID 0x1E71), an NZXT Kraken's LCD, frames through its memory",
     "usb-thermaltake": "USB HID (VID 0x264A), Thermaltake's LCD, JPEG frames",
+    "usb-cps": "USB HID (VID 0x1D6B), CPS-Display JPEG frames",
     "usb-aigo": "USB HID (VID 0x1D6B), AIGO's case screens, JPEG frames",
     "usb-valkyrie": "USB bulk (VID 0x374A), Valkyrie's cooler screens, BGR565 frames",
     "usb-udisp": "USB bulk (VID 0x303A), a udisp USB display (Waveshare's USB display image), a "
@@ -761,6 +762,16 @@ MODELS: tuple[PanelModel, ...] = (
         usb_ids=((0x1D6B, 0x0103),),
     ),
     PanelModel(
+        "pccooler-gt360m",
+        "PCCOOLER",
+        "PCCOOLER GT360M",
+        2.8,
+        320,
+        240,
+        "usb-cps",
+        usb_ids=((0x1D6B, 0x013D),),
+    ),
+    PanelModel(
         "valkyrie-b360gt-vk",
         "Valkyrie",
         "Valkyrie B360-GT VK",
@@ -809,6 +820,7 @@ _DRIVER_STATUS = {
         "usb-nzxt",
         "usb-thermaltake",
         "usb-aigo",
+        "usb-cps",
         "usb-valkyrie",
         "usb-udisp",
     )
@@ -924,6 +936,7 @@ _LIMITS = {
     "thermalright-trofeo-9.16": _TROFEO.removeprefix(f"{_UNSEEN} "),
     **{m.id: _BEADA for m in MODELS if m.protocol == "usb-beada"},
     **{m.id: _KRAKEN for m in MODELS if m.protocol == "usb-nzxt"},
+    "pccooler-gt360m": "Streams JPEG frames to the pump-head LCD. Close CPS-Display while Libre Panel is running.",
     "aigo-xingcanchen": (
         "It takes whole JPEG pictures: no smooth motion. Its brightness goes into the picture: "
         "dimming darkens it. Close AIGO's program while Libre Panel runs. When Libre Panel "

@@ -23,7 +23,7 @@ use lp_py::{Dict, Value};
 pub const USB_VENDORS: [&str; 3] = ["1cbe", "43a8", "345f"];
 /// and other makers' screens (and the light ring of Lian Li's Universal Screen 8.8"), with
 /// their product ids
-pub const USB_PRODUCTS: [(&str, &str); 13] = [
+pub const USB_PRODUCTS: [(&str, &str); 14] = [
     ("0416", "8050"),
     ("0416", "5302"),
     ("0416", "5408"),
@@ -36,6 +36,7 @@ pub const USB_PRODUCTS: [(&str, &str); 13] = [
     ("303a", "2986"),
     ("303a", "2987"),
     ("1d6b", "0103"),
+    ("1d6b", "013d"),
     ("374a", "a005"),
 ];
 pub const UDEV_RULES: &str = "/etc/udev/rules.d/60-libre-panel.rules";
@@ -915,6 +916,9 @@ fn panel(root: &Path) -> (bool, bool) {
                 .unwrap_or_default()
                 .to_lowercase()
                 .contains("aigo");
+        let other = other
+            || ((vendor.as_str(), product.as_str()) == ("1d6b", "013d")
+                && text(&at.join("product")).as_deref() != Some("USB Display Device"));
         if !ours || other {
             continue;
         }

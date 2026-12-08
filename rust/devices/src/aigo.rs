@@ -39,6 +39,9 @@ pub const VENDOR_ID: u16 = 0x1D6B;
 pub const PRODUCT_ID: u16 = 0x0103;
 pub const MODEL_ID: &str = "aigo-xingcanchen";
 pub const REPORT: usize = 1024;
+const GT360M_PID: u16 = 0x013D;
+const GT360M_MODEL: &str = "pccooler-gt360m";
+const GT360M_PRODUCT: &str = "USB Display Device";
 const PIECE_HEADER: usize = 24;
 pub const PIECE: usize = REPORT - PIECE_HEADER;
 pub const MAX_JPEG: usize = 512 * 1024;
@@ -58,25 +61,37 @@ pub fn is_aigo(product: &str) -> bool {
     product.to_lowercase().contains("aigo")
 }
 
-/// present_model: the screen on the bus (not opened): a device with its ids whose product
-/// names AIGO.
+fn matches_product(pid: u16, product: &str) -> bool {
+    match pid {
+        PRODUCT_ID => is_aigo(product),
+        GT360M_PID => product == GT360M_PRODUCT,
+        _ => false,
+    }
+}
+
+/// The vendor ID is shared by other Linux USB gadgets. Also check the product string.
 pub fn present_model() -> Option<&'static PanelModel> {
-    if crate::testbus::ids().is_some() {
-        usb_link::present(VENDOR_ID, &[PRODUCT_ID])?;
-        return find_model(MODEL_ID);
-    }
-    let found = usb_link::find(VENDOR_ID, &[PRODUCT_ID]).ok()?;
-    if found.is_empty() {
-        return None;
-    }
-    let named = found.iter().any(|device| is_aigo(&device.product()));
-    // (on Windows the bus may not say a HID device's product: its HID driver does)
-    #[cfg(windows)]
-    let named = named
-        || crate::win_hid::products(VENDOR_ID, PRODUCT_ID)
+    for (pid, model) in [(PRODUCT_ID, MODEL_ID), (GT360M_PID, GT360M_MODEL)] {
+        if crate::testbus::ids().is_some() {
+            if usb_link::present(VENDOR_ID, &[pid]).is_some() {
+                return find_model(model);
+            }
+            continue;
+        }
+        let devices = usb_link::find(VENDOR_ID, &[pid]).ok()?;
+        let named = devices
             .iter()
-            .any(|name| is_aigo(name));
-    named.then(|| find_model(MODEL_ID)).flatten()
+            .any(|dev| matches_product(pid, &dev.product()));
+        #[cfg(windows)]
+        let named = named
+            || crate::win_hid::products(VENDOR_ID, pid)
+                .iter()
+                .any(|name| matches_product(pid, name));
+        if named {
+            return find_model(model);
+        }
+    }
+    None
 }
 
 /// framed: a command's text as the screen takes it.
@@ -159,6 +174,10 @@ pub fn done(answer: &str, number: i64) -> bool {
 
 /// pieces: a JPEG as the screen's reports.
 pub fn pieces(jpeg: &[u8]) -> Vec<Vec<u8>> {
+    numbered_pieces(jpeg, 0x34)
+}
+
+fn numbered_pieces(jpeg: &[u8], frame_id: u8) -> Vec<Vec<u8>> {
     let count = jpeg.len().div_ceil(PIECE).max(1);
     (0..count)
         .map(|number| {
@@ -167,7 +186,7 @@ pub fn pieces(jpeg: &[u8]) -> Vec<Vec<u8>> {
             let mut report = vec![0u8; REPORT];
             report[0] = 0x5C;
             report[1..3].copy_from_slice(&((piece.len() + 21) as u16).to_be_bytes());
-            report[3] = 0x34;
+            report[3] = frame_id;
             report[4..6].copy_from_slice(&(count as u16).to_be_bytes());
             report[6..8].copy_from_slice(&(number as u16).to_be_bytes());
             report[8] = 0x01;
@@ -197,6 +216,7 @@ struct Link {
     io: Option<Box<dyn UsbIo>>,
     reports: Option<HidReports>,
     number: i64,
+    answer_timeout_ms: u64,
     clock: Clock,
     pause_s: f64,
     label: String,
@@ -221,7 +241,7 @@ impl Link {
         self.number += 1;
         for _ in 0..ANSWERS {
             let Some(report) = reports
-                .read(io.as_mut(), ANSWER_TIMEOUT_MS)
+                .read(io.as_mut(), self.answer_timeout_ms)
                 .map_err(Asked::Usb)?
             else {
                 return Ok(None);
@@ -298,10 +318,11 @@ impl std::fmt::Display for Asked {
     }
 }
 
-/// An AIGO case screen.
+/// A JPEG-over-HID screen using AIGO or CPS-Display framing.
 pub struct Aigo {
     pub model: &'static PanelModel,
     brightness: i64,
+    next_frame: u8,
     picture: Option<Image>,
     keeper: Keeper<Link>,
 }
@@ -314,6 +335,7 @@ impl Aigo {
         Aigo {
             model,
             brightness: 100,
+            next_frame: 1,
             picture: None,
             keeper: Keeper::new(
                 HEARTBEAT_S,
@@ -321,6 +343,12 @@ impl Aigo {
                     io: None,
                     reports: None,
                     number: 0,
+                    // The GT360M interrupt IN endpoint polls once every 4096 ms.
+                    answer_timeout_ms: if model.id == GT360M_MODEL {
+                        6000
+                    } else {
+                        ANSWER_TIMEOUT_MS
+                    },
                     clock: wall_clock,
                     pause_s: RESUME_PAUSE_S,
                     label: model.label(),
@@ -347,7 +375,12 @@ impl Aigo {
 
     pub fn open(&mut self) -> Result<()> {
         let label = self.model.label();
-        let io = take(&label)?;
+        let pid = if self.model.id == GT360M_MODEL {
+            GT360M_PID
+        } else {
+            PRODUCT_ID
+        };
+        let io = take(pid, &label)?;
         self.open_on(io)
     }
 
@@ -376,15 +409,25 @@ impl Aigo {
                 }
             }
             // (a screen asleep takes nothing before it is woken: what it says to it, whatever)
-            link.ask("POST power 1", Some(r#"{"event":"resume"}"#))?;
-            if link.pause_s > 0.0 {
-                std::thread::sleep(Duration::from_secs_f64(link.pause_s));
+            if self.model.id != GT360M_MODEL {
+                link.ask("POST power 1", Some(r#"{"event":"resume"}"#))?;
+                if link.pause_s > 0.0 {
+                    std::thread::sleep(Duration::from_secs_f64(link.pause_s));
+                }
             }
             let number = link.number;
             let connected = link.ask("POST conn 1", None)?;
             let Some(connected) = connected.filter(|text| done(text, number)) else {
                 return Err(Asked::Said(DeviceError("POST conn: no 200".into())));
             };
+            if self.model.id == GT360M_MODEL {
+                if !link.asked("POST power 1", Some(r#"{"event":"resume"}"#))? {
+                    return Err(Asked::Said(DeviceError("POST power: no 200".into())));
+                }
+                if link.pause_s > 0.0 {
+                    std::thread::sleep(Duration::from_secs_f64(link.pause_s));
+                }
+            }
             // (where it shows the pictures it is sent already, it may refuse being told again)
             let showing = connected
                 .replace([' ', '\t'], "")
@@ -416,6 +459,7 @@ impl Aigo {
                 &[("panel", &label), ("error", &why.to_string())],
             )));
         }
+        self.next_frame = 1;
         self.keeper.start();
         Ok(())
     }
@@ -426,7 +470,14 @@ impl Aigo {
 
     /// The picture, dimmed, to the screen.
     fn send(&mut self, picture: &Image) -> Result<()> {
-        let reports = pieces(&jpeg(&dimmed(picture, self.brightness)?)?);
+        let data = jpeg(&dimmed(picture, self.brightness)?)?;
+        let reports = if self.model.id == GT360M_MODEL {
+            let id = self.next_frame;
+            self.next_frame = id.wrapping_add(1).max(1);
+            numbered_pieces(&data, id)
+        } else {
+            pieces(&data)
+        };
         self.keeper.with(|kept| {
             kept.check()?;
             kept.inner.picture(&reports)
@@ -435,13 +486,13 @@ impl Aigo {
 }
 
 /// take: the screen, opened for this panel: on Windows through Windows' own HID driver, else
-/// on the bus (a device with its ids whose product does not name AIGO is left alone).
-fn take(label: &str) -> Result<Box<dyn UsbIo>> {
+/// on the bus. Both the USB IDs and the model-specific product string must match.
+fn take(pid: u16, label: &str) -> Result<Box<dyn UsbIo>> {
     #[cfg(windows)]
     {
-        let (device, _) = crate::win_hid::take(VENDOR_ID, &[PRODUCT_ID], REPORT, label)?;
+        let (device, _) = crate::win_hid::take(VENDOR_ID, &[pid], REPORT, label)?;
         let mut device: Box<dyn UsbIo> = Box::new(device);
-        if !is_aigo(&device.product()) {
+        if !matches_product(pid, &device.product()) {
             device.release();
             return Err(DeviceError(tf(
                 "no {panel} on the USB bus",
@@ -452,14 +503,17 @@ fn take(label: &str) -> Result<Box<dyn UsbIo>> {
     }
     #[cfg(not(windows))]
     {
-        let found = usb_link::find(VENDOR_ID, &[PRODUCT_ID])?;
-        if !found.iter().any(|device| is_aigo(&device.product())) {
+        let found = usb_link::find(VENDOR_ID, &[pid])?;
+        if !found
+            .iter()
+            .any(|device| matches_product(pid, &device.product()))
+        {
             return Err(DeviceError(tf(
                 "no {panel} on the USB bus",
                 &[("panel", label)],
             )));
         }
-        let (mut io, _) = usb_link::take(VENDOR_ID, &[PRODUCT_ID], label).map_err(|e| {
+        let (mut io, _) = usb_link::take(VENDOR_ID, &[pid], label).map_err(|e| {
             if e.0.starts_with("another panel") {
                 DeviceError(tf(
                     "another panel of Libre Panel has the {panel} open",
@@ -469,7 +523,7 @@ fn take(label: &str) -> Result<Box<dyn UsbIo>> {
                 e
             }
         })?;
-        if !is_aigo(&io.product()) {
+        if !matches_product(pid, &io.product()) {
             io.release();
             return Err(DeviceError(tf(
                 "no {panel} on the USB bus",
@@ -815,6 +869,48 @@ mod tests {
         let mut awake = Made::new(&written);
         awake.refuse = Some("power");
         opened(awake).unwrap().close();
+    }
+
+    #[test]
+    fn gt360m_connects_before_waking_and_numbers_each_image() {
+        assert!(matches_product(GT360M_PID, "USB Display Device"));
+        assert!(!matches_product(
+            GT360M_PID,
+            "Multifunction Composite Gadget"
+        ));
+        let written = Arc::new(Mutex::new(Vec::new()));
+        let mut screen = Aigo::new(find_model(GT360M_MODEL));
+        screen.set_clock(at, 0.0);
+        screen.open_on(Box::new(Made::new(&written))).unwrap();
+        let said = commands(&written);
+        assert!(said[0].starts_with("POST conn 1"));
+        assert!(said[1].starts_with("POST power 1"));
+        assert_eq!(screen.size(), (320, 240));
+        screen
+            .keeper
+            .with(|kept| assert!(kept.inner.answer_timeout_ms > 4096));
+        let image = Image::new(lp_pixels::Mode::RGB, 320, 240, &[64, 100, 192]);
+        // As in the AIGO picture test, encoding needs the optional libjpeg 6.2 runtime.
+        if lp_decode::save_jpeg(&image, 85).is_err() {
+            return;
+        }
+        for id in [1, 2] {
+            written.lock().unwrap().clear();
+            screen.show(&image, None).unwrap();
+            let packets = written.lock().unwrap();
+            assert!(!packets.is_empty());
+            assert!(packets.iter().all(|p| p[0] == 0x5c && p[3] == id));
+            let data: Vec<u8> = packets
+                .iter()
+                .flat_map(|p| {
+                    let n = u16::from_be_bytes([p[1], p[2]]) as usize - 21;
+                    p[24..24 + n].iter().copied()
+                })
+                .collect();
+            let jpeg = lp_decode::open(&data, lp_pixels::Mode::RGB).unwrap();
+            assert_eq!((jpeg.width(), jpeg.height()), (320, 240));
+        }
+        screen.close();
     }
 
     #[test]
