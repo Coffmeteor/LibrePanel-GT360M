@@ -947,18 +947,7 @@ impl MainLoop {
         let own = self.config.modes.get(&mode).and_then(|mode| mode.fps);
         let video = (self.panel.as_ref().and_then(Display::stream_fps))
             .unwrap_or(self.config.device.video.fps);
-        let rate = frames_a_second(streams, self.calm(), &mode, own, video, self.config.fps);
-        // Leave headroom for complex JPEGs. Sustained 30 FPS can wedge the GT360M.
-        if self
-            .panel
-            .as_ref()
-            .and_then(Display::model)
-            .is_some_and(|m| m.id == "pccooler-gt360m")
-        {
-            rate.min(15)
-        } else {
-            rate
-        }
+        frames_a_second(streams, self.calm(), &mode, own, video, self.config.fps)
     }
 
     /// The transition of a switch that begins now, where config.toml has one for it.

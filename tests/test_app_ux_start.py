@@ -982,21 +982,3 @@ def test_gt360m_crop_and_readings_survive_reopening(app_url, isolated_home):  # 
         frame.wait_for()
         expect(page.locator(".gt-slot select").nth(0)).to_have_value("")
         expect(page.locator(".gt-slot select").nth(1)).to_have_value("gpu.load")
-
-        # Motion must retain its original frames and the same sensor choices.
-        animation = isolated_home / "moving.gif"
-        sample.save(animation, save_all=True, duration=100, loop=0,
-                    append_images=[Image.new("RGB", sample.size, "#fedcba")])
-        page.locator(".gt-editor input[type=file]").set_input_files(animation)
-        page.locator(".gt-preview img").wait_for()
-        page.locator(".gt-rate select").select_option("15")
-        page.get_by_role("button", name="Apply to cooler").click()
-        page.wait_for_url("**/#/home")
-        theme = json.loads((folder / "theme.json").read_text(encoding="utf-8"))
-        wallpaper = theme["widgets"][0]
-        assert wallpaper["fit"] == "cover"
-        assert (folder / wallpaper["src"]).read_bytes() == animation.read_bytes()
-        page.evaluate("location.hash = '#/home/gt360m'")
-        page.locator(".gt-preview img").wait_for()
-        expect(page.locator(".gt-rate select")).to_have_value("15")
-        expect(page.locator(".gt-slot select").nth(1)).to_have_value("gpu.load")

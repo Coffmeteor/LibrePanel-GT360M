@@ -1684,16 +1684,15 @@
 .gt-columns { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
 .gt-columns section { min-width: 0; }
 .gt-columns small { color: var(--muted); font-weight: normal; }
-.gt-actions,.gt-zoom,.gt-slot,.gt-rate { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.gt-actions,.gt-zoom,.gt-slot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
 .gt-actions + h2 { margin-top: 22px; }
-.gt-preview canvas,.gt-preview img,.gt-preview video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.gt-preview { position: relative; overflow: hidden; aspect-ratio: 4/3; width: 100%; max-width: 480px; border-radius: 8px; background: #141414; }
+.gt-preview { width: 100%; max-width: 480px; border-radius: 8px; background: #141414; }
 .gt-source { position: relative; margin: 12px auto; overflow: hidden; background: #141414; }
 .gt-source canvas { width: 100%; height: 100%; display: block; }
 .gt-crop { position: absolute; box-sizing: border-box; border: 2px solid white; box-shadow: 0 0 0 200vmax #0009; cursor: move; touch-action: none; }
 .gt-crop:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
 .gt-grip { position: absolute; right: -2px; bottom: -2px; width: 20px; height: 20px; cursor: nwse-resize; background: linear-gradient(135deg,transparent 46%,white 48%); }
-.gt-slot select,.gt-rate select { flex: 1; min-width: 9em; }
+.gt-slot select { flex: 1; min-width: 9em; }
 .gt-zoom input { flex: 1; min-width: 50px; }
 @media (max-width: 800px) {
   .gt-layouts { grid-template-columns: repeat(2,minmax(0,1fr)); }
