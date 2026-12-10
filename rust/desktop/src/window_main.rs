@@ -9,6 +9,9 @@
 #[allow(dead_code)]
 #[path = "../../app/src/access.rs"]
 mod access;
+#[cfg(target_os = "linux")]
+#[path = "../../app/src/client.rs"]
+mod client;
 #[allow(dead_code)]
 #[path = "../../app/src/home.rs"]
 mod home;

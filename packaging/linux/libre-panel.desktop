@@ -7,6 +7,7 @@ Comment=Shows system sensors on a USB monitor panel
 Comment[de]=Zeigt Systemsensoren auf einem USB-Monitor-Panel
 Exec=libre-panel
 Icon=libre-panel
+StartupWMClass=libre-panel
 Terminal=false
 Categories=System;Monitor;
 Keywords=TURZX;Turing;smart screen;LCD;sensors;

@@ -1,5 +1,39 @@
 {
   "messages": {
+
+
+
+
+
+    "Streams JPEG frames to the pump-head LCD. Close CPS-Display while Libre Panel is running.": "Wysyła obrazy JPEG na ekran pompy. Zamknij CPS-Display na czas korzystania z Libre Panel.",
+    "Apply to cooler": "Pokaż na chłodzeniu",
+    "CPS layouts": "Układy CPS",
+    "Center crop": "Wyśrodkuj kadr",
+    "Crop area": "Obszar kadrowania",
+    "Display readings": "Wyświetlane odczyty",
+    "Drag the frame to move it. Drag its corner to resize.": "Przeciągnij ramkę, aby ją przesunąć. Przeciągnij róg, aby zmienić rozmiar.",
+    "First reading": "Pierwszy odczyt",
+    "GT360M display": "Ekran GT360M",
+    "Hide window and keep the display running": "Ukryj okno i nadal odświeżaj ekran",
+    "Image export failed.": "Eksport obrazu nie powiódł się.",
+    "Large reading": "Duży odczyt",
+    "Memory usage": "Użycie pamięci",
+    "Minimize": "Minimalizuj",
+    "Minimize to taskbar": "Minimalizuj do paska zadań",
+    "My GT360M": "Mój GT360M",
+    "Panel preview": "Podgląd ekranu",
+    "Quit and stop display updates": "Zakończ i zatrzymaj odświeżanie ekranu",
+    "Save your changes in Design first.": "Najpierw zapisz zmiany w projekcie.",
+    "Second reading": "Drugi odczyt",
+    "Side gauges": "Wskaźniki boczne",
+    "Temperature strip": "Pasek temperatur",
+    "The saved wallpaper could not be loaded.": "Nie udało się wczytać zapisanej tapety.",
+    "Upload picture": "Wczytaj obraz",
+    "Use CPS wallpaper": "Użyj tapety CPS",
+    "Wallpaper": "Tapeta",
+    "Wallpaper only": "Tylko tapeta",
+    "When closed": "Przy zamknięciu",
+    "When minimized": "Przy minimalizacji",
     "For the panel chosen at the top; choose another there for its own logo and clip.": "Dla panelu wybranego u góry; wybierz tam inny, aby nadać mu własne logo i klip.",
     "No weather set up": "Nie skonfigurowano pogody",
     "Without weather": "Bez pogody",

@@ -334,6 +334,12 @@ mod native {
     enum Told {
         Asked(Asked),
         Dirty(bool),
+        #[cfg(target_os = "linux")]
+        Minimized,
+        #[cfg(target_os = "linux")]
+        MinimizeRequested,
+        #[cfg(target_os = "linux")]
+        QuitFailed,
         Title(String),
         Close,
         /// a page of the app's own asked for in a window of its own: its route, here
@@ -381,12 +387,18 @@ mod native {
         closed: &dyn Fn(),
     ) -> i32 {
         let (width, height, maximized) = load_state(settings);
+        #[cfg(target_os = "linux")]
+        gtk::glib::set_prgname(Some("libre-panel"));
         let mut event_loop = EventLoopBuilder::<Told>::with_user_event().build();
         let mut builder = WindowBuilder::new()
             .with_title(TITLE)
             .with_inner_size(LogicalSize::new(width, height))
             .with_min_inner_size(LogicalSize::new(MIN_SIZE.0, MIN_SIZE.1))
             .with_maximized(maximized);
+        #[cfg(target_os = "linux")]
+        {
+            builder = builder.with_visible(false);
+        }
         if let Some(icon) = icon() {
             builder = builder.with_window_icon(Some(icon));
         }
@@ -401,6 +413,47 @@ mod native {
             }
         };
         let proxy = event_loop.create_proxy();
+        #[cfg(target_os = "linux")]
+        {
+            use gtk::{gdk::WindowState, prelude::*};
+            use tao::platform::unix::WindowExtUnix;
+            // Wayland compositors need not report minimization. Handle the title-bar
+            // request before asking the compositor, so the selected policy still applies.
+            let gtk_window = window.gtk_window();
+            if gtk_window.display().type_().name().contains("Wayland") {
+                let bar = gtk::HeaderBar::new();
+                bar.set_show_close_button(true);
+                bar.set_decoration_layout(Some(":maximize,close"));
+                let button = gtk::Button::from_icon_name(
+                    Some("window-minimize-symbolic"),
+                    gtk::IconSize::Menu,
+                );
+                button.set_tooltip_text(Some(&lp_i18n::t("Minimize")));
+                let events = proxy.clone();
+                button.connect_clicked(move |_| {
+                    let _ = events.send_event(Told::MinimizeRequested);
+                });
+                bar.pack_end(&button);
+                gtk_window.set_titlebar(Some(&bar));
+                gtk_window
+                    .bind_property("title", &bar, "title")
+                    .sync_create()
+                    .build();
+                bar.show_all();
+            }
+            window.set_visible(true);
+            let events = proxy.clone();
+            window
+                .gtk_window()
+                .connect_window_state_event(move |_, event| {
+                    if event.changed_mask().contains(WindowState::ICONIFIED)
+                        && event.new_window_state().contains(WindowState::ICONIFIED)
+                    {
+                        let _ = events.send_event(Told::Minimized);
+                    }
+                    gtk::glib::Propagation::Proceed
+                });
+        }
         let told = proxy.clone();
         let gone = Arc::new(AtomicBool::new(false));
         answer(listener, secret, Arc::clone(&gone), move |asked| {
@@ -501,6 +554,55 @@ mod native {
         let mut state = (width, height, maximized);
         let mut minimized = false;
         use tao::platform::run_return::EventLoopExtRunReturn;
+        // The settings window can change either action without reopening this window.
+        #[cfg(target_os = "linux")]
+        let handle_window_action = |minimize: bool, requested: bool| {
+            let config =
+                lp_config::load_config(&settings.join("config.toml"), lp_config::platform());
+            let action = config
+                .as_ref()
+                .ok()
+                .map(|cfg| {
+                    if minimize {
+                        cfg.window_minimize.as_str()
+                    } else {
+                        cfg.window_close.as_str()
+                    }
+                })
+                .unwrap_or(if minimize { "taskbar" } else { "background" });
+            if action == "quit" {
+                if minimize {
+                    window.set_minimized(false);
+                }
+                if !dirty.get() || may_close() {
+                    // The compositor may minimize before the web page finishes loading.
+                    let (base, token) = shown_page.borrow().clone();
+                    let events = proxy.clone();
+                    std::thread::spawn(move || {
+                        let headers = [(access::HEADER, token.as_deref().unwrap_or(""))];
+                        let result = crate::client::post(
+                            &base,
+                            "/api/app",
+                            &headers,
+                            br#"{"action":"quit"}"#,
+                            3.0,
+                        );
+                        let event = match result {
+                            Ok((200, _)) => Told::Close,
+                            _ => Told::QuitFailed,
+                        };
+                        let _ = events.send_event(event);
+                    });
+                }
+            } else if !minimize || action == "background" {
+                use gtk::prelude::*;
+                use tao::platform::unix::WindowExtUnix;
+                window.gtk_window().deiconify();
+                window.gtk_window().hide();
+            } else if requested {
+                window.set_minimized(true);
+            }
+        };
         event_loop.run_return(|event, _, flow| {
             *flow = ControlFlow::Wait;
             let mut close = false;
@@ -508,7 +610,18 @@ mod native {
                 Event::WindowEvent {
                     event: WindowEvent::CloseRequested,
                     ..
-                } => close = !dirty.get() || may_close(),
+                } => {
+                    #[cfg(target_os = "linux")]
+                    handle_window_action(false, false);
+                    #[cfg(not(target_os = "linux"))]
+                    {
+                        close = !dirty.get() || may_close();
+                    }
+                }
+                #[cfg(target_os = "linux")]
+                Event::UserEvent(Told::Minimized) => handle_window_action(true, false),
+                #[cfg(target_os = "linux")]
+                Event::UserEvent(Told::MinimizeRequested) => handle_window_action(true, true),
                 Event::WindowEvent {
                     event: WindowEvent::Resized(_),
                     ..
@@ -533,6 +646,14 @@ mod native {
                         state.0 = size.width.max(MIN_SIZE.0);
                         state.1 = size.height.max(MIN_SIZE.1);
                     }
+                }
+                #[cfg(target_os = "linux")]
+                Event::UserEvent(Told::QuitFailed) => {
+                    window.set_visible(true);
+                    rfd::MessageDialog::new()
+                        .set_title(TITLE)
+                        .set_description(lp_i18n::t("Libre Panel does not answer."))
+                        .show();
                 }
                 Event::UserEvent(Told::Dirty(now)) => dirty.set(now),
                 Event::UserEvent(Told::Route(to)) => {
@@ -576,11 +697,23 @@ mod native {
                     if token.is_some() {
                         shown.1 = token;
                     }
-                    if window.is_minimized() {
-                        window.set_minimized(false);
+                    #[cfg(target_os = "linux")]
+                    {
+                        use gtk::prelude::*;
+                        use tao::platform::unix::WindowExtUnix;
+                        let gtk = window.gtk_window();
+                        gtk.deiconify();
+                        gtk.show();
+                        gtk.present();
                     }
-                    window.set_visible(true);
-                    window.set_focus();
+                    #[cfg(not(target_os = "linux"))]
+                    {
+                        if window.is_minimized() {
+                            window.set_minimized(false);
+                        }
+                        window.set_visible(true);
+                        window.set_focus();
+                    }
                 }
                 _ => {}
             }

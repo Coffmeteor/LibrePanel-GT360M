@@ -1,5 +1,39 @@
 {
   "messages": {
+
+
+
+
+
+    "Streams JPEG frames to the pump-head LCD. Close CPS-Display while Libre Panel is running.": "ポンプヘッドの液晶に JPEG 画像を送ります。Libre Panel の使用中は CPS-Display を閉じてください。",
+    "Apply to cooler": "クーラーに表示",
+    "CPS layouts": "CPS レイアウト",
+    "Center crop": "切り抜き枠を中央に戻す",
+    "Crop area": "切り抜き範囲",
+    "Display readings": "表示する情報",
+    "Drag the frame to move it. Drag its corner to resize.": "枠をドラッグして移動し、右下の角をドラッグしてサイズを変更します。",
+    "First reading": "1つ目の項目",
+    "GT360M display": "GT360M ディスプレイ",
+    "Hide window and keep the display running": "ウィンドウを隠して画面の更新を続ける",
+    "Image export failed.": "画像を書き出せませんでした。",
+    "Large reading": "大きな数値",
+    "Memory usage": "メモリ使用率",
+    "Minimize": "最小化",
+    "Minimize to taskbar": "タスクバーに最小化",
+    "My GT360M": "マイ GT360M",
+    "Panel preview": "パネルのプレビュー",
+    "Quit and stop display updates": "終了して画面の更新を停止する",
+    "Save your changes in Design first.": "先にデザイン画面で変更を保存してください。",
+    "Second reading": "2つ目の項目",
+    "Side gauges": "サイドメーター",
+    "Temperature strip": "温度バー",
+    "The saved wallpaper could not be loaded.": "保存した壁紙を読み込めませんでした。",
+    "Upload picture": "画像をアップロード",
+    "Use CPS wallpaper": "CPS の壁紙を使用",
+    "Wallpaper": "壁紙",
+    "Wallpaper only": "壁紙のみ",
+    "When closed": "閉じたとき",
+    "When minimized": "最小化したとき",
     "For the panel chosen at the top; choose another there for its own logo and clip.": "上で選んだパネル用です。別のパネルに専用のロゴとクリップを設定するには、上でそのパネルを選んでください。",
     "No weather set up": "天気が設定されていません",
     "Without weather": "天気なし",

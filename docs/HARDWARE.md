@@ -370,6 +370,16 @@ The experimental `pccooler-gt360m` profile drives the 2.8-inch, 320×240 LCD ove
 to select it explicitly. It uses the CPS-Display wake sequence and sends numbered JPEG frames.
 Close CPS-Display before opening the LCD in Libre Panel.
 
+In **Start → GT360M display**, select a CPS layout, choose readings, or upload a photo.
+Move and resize the 4:3 crop box to select the 320×240 output. **Apply to cooler** switches
+the display to the chosen preset or saves the edited result as **My GT360M**. Reopening
+the personal theme restores the source image and crop for further editing.
+
+The artwork comes from the manufacturer’s [CPS-Display package](https://cpspccooler.com/software/).
+To install the four user presets from an extracted package, run
+`python3 tools/install_gt360m_presets.py /path/to/resources/static/mcu`.
+The installer uses Pillow and Node.js and preserves any existing presets.
+
 ## AIGO
 
 | Model id | Size | Resolution (landscape) | Connection | Driver |

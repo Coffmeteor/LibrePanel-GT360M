@@ -118,6 +118,21 @@ function TrayRow({ windows }) {
   <//>`;
 }
 
+function WindowBehavior() {
+  const config = useConfig();
+  const background = { value: "background", label: t("Hide window and keep the display running") };
+  const quit = { value: "quit", label: t("Quit and stop display updates") };
+  return html`<${SettingRow} title=${t("When minimized")}>
+    <${Select} label=${t("When minimized")} value=${config?.window_minimize || "taskbar"}
+      options=${[{ value: "taskbar", label: t("Minimize to taskbar") }, background, quit]}
+      onChange=${(v) => saveSettings({ window_minimize: v }).catch(toastError)} />
+  <//>
+  <${SettingRow} title=${t("When closed")}>
+    <${Select} label=${t("When closed")} value=${config?.window_close || "background"} options=${[background, quit]}
+      onChange=${(v) => saveSettings({ window_close: v }).catch(toastError)} />
+  <//>`;
+}
+
 function StartCard() {
   const info = useStore((s) => s.systemInfo);
   if (!info) return null;
@@ -140,6 +155,7 @@ function StartCard() {
     <//>
     ${info.task_hint ? html`<div class="settings-row"><${Note} tone="warn">${info.task_hint}<//></div>` : null}
     <${TrayRow} windows=${windows} />
+    ${info.kind === "xdg" && inNativeWindow() ? html`<${WindowBehavior} />` : null}
     ${windows
       ? html`<${SettingRow}
           title=${t("With administrator rights")}

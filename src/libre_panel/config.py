@@ -696,6 +696,8 @@ class Config:
     shine: ShineConfig = field(default_factory=ShineConfig)  # [shine]: the light that moves
     check_updates: bool | None = None  # a look for a newer version once a day; None: not asked
     allow_notify: bool = False  # other programs may show a notice (rust/app/src/notify.rs)
+    window_minimize: str = "taskbar"
+    window_close: str = "background"
     tray_icon: bool = False  # its icon in the notification area (the tray), with its menu
     device: DeviceConfig = field(default_factory=DeviceConfig)
     sensors: SensorsConfig = field(default_factory=SensorsConfig)
@@ -1028,6 +1030,10 @@ def parse_config(data: dict[str, Any], path: Path | None = None) -> Config:
         cfg.check_updates = _expect(data["check_updates"], bool, "check_updates")
     if "allow_notify" in data:
         cfg.allow_notify = _expect(data["allow_notify"], bool, "allow_notify")
+    if "window_minimize" in data:
+        cfg.window_minimize = _choice(data["window_minimize"], ("taskbar", "background", "quit"), "window_minimize")
+    if "window_close" in data:
+        cfg.window_close = _choice(data["window_close"], ("background", "quit"), "window_close")
     if "tray_icon" in data:
         cfg.tray_icon = _expect(data["tray_icon"], bool, "tray_icon")
     # (what an old config says of a setting that is no more is let be: GONE)

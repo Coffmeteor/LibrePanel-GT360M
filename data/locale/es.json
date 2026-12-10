@@ -1,5 +1,39 @@
 {
   "messages": {
+
+
+
+
+
+    "Streams JPEG frames to the pump-head LCD. Close CPS-Display while Libre Panel is running.": "Envía imágenes JPEG a la pantalla de la bomba. Cierra CPS-Display mientras se ejecuta Libre Panel.",
+    "Apply to cooler": "Mostrar en el refrigerador",
+    "CPS layouts": "Diseños de CPS",
+    "Center crop": "Centrar recorte",
+    "Crop area": "Área de recorte",
+    "Display readings": "Lecturas en pantalla",
+    "Drag the frame to move it. Drag its corner to resize.": "Arrastra el marco para moverlo y su esquina para cambiar el tamaño.",
+    "First reading": "Primera lectura",
+    "GT360M display": "Pantalla GT360M",
+    "Hide window and keep the display running": "Ocultar la ventana y seguir actualizando la pantalla",
+    "Image export failed.": "No se pudo exportar la imagen.",
+    "Large reading": "Lectura grande",
+    "Memory usage": "Uso de memoria",
+    "Minimize": "Minimizar",
+    "Minimize to taskbar": "Minimizar a la barra de tareas",
+    "My GT360M": "Mi GT360M",
+    "Panel preview": "Vista previa del panel",
+    "Quit and stop display updates": "Salir y detener la actualización de la pantalla",
+    "Save your changes in Design first.": "Guarda primero los cambios en Diseño.",
+    "Second reading": "Segunda lectura",
+    "Side gauges": "Indicadores laterales",
+    "Temperature strip": "Franja de temperatura",
+    "The saved wallpaper could not be loaded.": "No se pudo cargar el fondo guardado.",
+    "Upload picture": "Subir imagen",
+    "Use CPS wallpaper": "Usar fondo de CPS",
+    "Wallpaper": "Fondo de pantalla",
+    "Wallpaper only": "Solo fondo",
+    "When closed": "Al cerrar",
+    "When minimized": "Al minimizar",
     "For the panel chosen at the top; choose another there for its own logo and clip.": "Para el panel elegido arriba; elige otro allí para su propio logo y clip.",
     "No weather set up": "Sin tiempo configurado",
     "Without weather": "Sin tiempo",

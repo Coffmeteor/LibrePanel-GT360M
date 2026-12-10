@@ -471,6 +471,8 @@ pub struct Config {
     pub allow_notify: bool,
     /// its icon in the notification area (the tray), with its menu
     pub tray_icon: bool,
+    pub window_minimize: String,
+    pub window_close: String,
     pub device: DeviceConfig,
     pub sensors: SensorsConfig,
     pub hardware: HardwareConfig,
@@ -518,6 +520,8 @@ impl Config {
             check_updates: None,
             allow_notify: false,
             tray_icon: false,
+            window_minimize: "taskbar".into(),
+            window_close: "background".into(),
             device: DeviceConfig::default(),
             sensors: SensorsConfig {
                 providers: default_providers(platform),
@@ -1609,6 +1613,22 @@ pub fn parse_config(data: &Table, path: Option<&Path>, platform: &str) -> Result
     }
     cfg.allow_notify = flag(data, "allow_notify", cfg.allow_notify, "allow_notify")?;
     cfg.tray_icon = flag(data, "tray_icon", cfg.tray_icon, "tray_icon")?;
+    if data.contains_key("window_minimize") {
+        cfg.window_minimize = choice(
+            data,
+            "window_minimize",
+            &["taskbar", "background", "quit"],
+            "window_minimize",
+        )?;
+    }
+    if data.contains_key("window_close") {
+        cfg.window_close = choice(
+            data,
+            "window_close",
+            &["background", "quit"],
+            "window_close",
+        )?;
+    }
     if let Some(value) = data.get("switches") {
         cfg.switches = switches(value)?;
     }

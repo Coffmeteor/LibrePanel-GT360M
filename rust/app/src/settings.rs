@@ -751,6 +751,8 @@ impl Settings<'_> {
             ),
             ("allow_notify", Value::Bool(config.allow_notify)),
             ("tray_icon", Value::Bool(config.tray_icon)),
+            ("window_minimize", Value::Str(config.window_minimize.clone())),
+            ("window_close", Value::Str(config.window_close.clone())),
             (
                 "hotkeys",
                 Value::Dict(
@@ -2571,6 +2573,8 @@ fn rule(
         "refresh_ms" => whole(name, value, 100, 3_600_000),
         "check_updates" | "allow_notify" | "tray_icon" | "light_colours" | "graph_steps"
         | "hotkeys.enabled" | "weather.enabled" => flag(name, value),
+        "window_minimize" => choice(name, value, &["taskbar", "background", "quit"]),
+        "window_close" => choice(name, value, &["background", "quit"]),
         "symbols" => choice(name, value, &c::SYMBOL_PACKS),
         "data_unit" => choice(name, value, &c::DATA_UNITS),
         "cards" => rule_cards(name, value),

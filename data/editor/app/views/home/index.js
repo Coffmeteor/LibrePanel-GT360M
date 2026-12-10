@@ -5,6 +5,7 @@
 // and Start goes on to the launcher: the panel's picture, then the question about smooth motion
 // (clip.js) and the first steps. Built on the shell: see ../../README.md.
 
+import { CoolerThemes } from "./gt360m.js";
 import { blankTheme, importTheme, openTheme, pickFile, showOnPanel, startTheme } from "../../core/actions.js";
 import { registerCommands, registerProvider } from "../../core/commands.js";
 import { t } from "../../core/i18n.js";
@@ -335,10 +336,12 @@ function StartCards() {
 }
 
 function Launcher({ focus }) {
+  const gt360m = useStore((s) => s.app.panel?.model === "pccooler-gt360m" || s.settings?.config?.device?.model === "pccooler-gt360m");
   return html`<div class="start launcher">
     <div class="start-main">
       <${StartNotices} />
       <${PanelCard} />
+      ${gt360m && html`<a class="btn gt-open" href="#/home/gt360m"><${Icon} name="image" size=${18} /> ${t("GT360M display")}</a>`}
       <${ClipQuestion} focus=${focus} />
       <${StartCards} />
       <${UpdateCard} />
@@ -370,6 +373,7 @@ function decoded(part) {
 function HomeView({ rest }) {
   const first = useStore((s) => firstStart(s));
   const [page, asked] = rest.split("/"); // #/home/themes, or #/home/themes/<a collection>
+  if (page === "gt360m") return html`<${CoolerThemes} />`;
   if (page === "themes") return html`<${ThemesPage} asked=${asked ? decoded(asked) : ""} />`;
   if (page === "sequence") return html`<${SequencePage} />`;
   const focus = page === "clip"; // #/home/clip: the tray points to the question about the clip

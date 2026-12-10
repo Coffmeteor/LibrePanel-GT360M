@@ -190,13 +190,19 @@ def _as_python_s(answer: Any) -> Any:
     services only the Rust app has (``python_s_services``), wherever its JSON lists services
     by name (Settings' catalog, Control's page)."""
     status, headers, body = answer
-    if not any(name.encode() in body for name in RUST_ONLY_SERVICES):
+    if b'"window_minimize"' not in body and not any(name.encode() in body for name in RUST_ONLY_SERVICES):
         return answer
     try:
         data = json.loads(body)
     except ValueError:
         return answer
     taken = 0
+    # The older Python server had no native window-action settings.
+    if isinstance(data, dict) and isinstance(data.get("config"), dict) and "catalog" in data:
+        for key, default in (("window_minimize", "taskbar"), ("window_close", "background")):
+            if data["config"].get(key) == default:
+                del data["config"][key]
+                taken += 1
 
     def without(value: Any) -> Any:
         nonlocal taken

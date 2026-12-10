@@ -1,5 +1,39 @@
 {
   "messages": {
+
+
+
+
+
+    "Streams JPEG frames to the pump-head LCD. Close CPS-Display while Libre Panel is running.": "Envoie des images JPEG à l’écran de la pompe. Fermez CPS-Display pendant l’utilisation de Libre Panel.",
+    "Apply to cooler": "Afficher sur le refroidisseur",
+    "CPS layouts": "Dispositions CPS",
+    "Center crop": "Centrer le cadrage",
+    "Crop area": "Zone de cadrage",
+    "Display readings": "Mesures affichées",
+    "Drag the frame to move it. Drag its corner to resize.": "Faites glisser le cadre pour le déplacer et son coin pour le redimensionner.",
+    "First reading": "Première mesure",
+    "GT360M display": "Écran GT360M",
+    "Hide window and keep the display running": "Masquer la fenêtre et continuer à actualiser l’écran",
+    "Image export failed.": "L’exportation de l’image a échoué.",
+    "Large reading": "Mesure en grand",
+    "Memory usage": "Utilisation de la mémoire",
+    "Minimize": "Réduire",
+    "Minimize to taskbar": "Réduire dans la barre des tâches",
+    "My GT360M": "Mon GT360M",
+    "Panel preview": "Aperçu de l’écran",
+    "Quit and stop display updates": "Quitter et arrêter l’actualisation de l’écran",
+    "Save your changes in Design first.": "Enregistrez d’abord vos modifications dans la vue de conception.",
+    "Second reading": "Deuxième mesure",
+    "Side gauges": "Indicateurs latéraux",
+    "Temperature strip": "Bandeau de température",
+    "The saved wallpaper could not be loaded.": "Le fond d’écran enregistré n’a pas pu être chargé.",
+    "Upload picture": "Importer une image",
+    "Use CPS wallpaper": "Utiliser le fond CPS",
+    "Wallpaper": "Fond d’écran",
+    "Wallpaper only": "Fond d’écran seul",
+    "When closed": "À la fermeture",
+    "When minimized": "À la réduction",
     "For the panel chosen at the top; choose another there for its own logo and clip.": "Pour le panneau choisi en haut ; choisissez-en un autre là-haut pour son propre logo et son clip.",
     "No weather set up": "Aucune météo configurée",
     "Without weather": "Sans météo",

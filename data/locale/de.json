@@ -1,5 +1,39 @@
 {
   "messages": {
+
+
+
+
+
+    "Streams JPEG frames to the pump-head LCD. Close CPS-Display while Libre Panel is running.": "Überträgt JPEG-Bilder an das Display am Pumpenkopf. Schließe CPS-Display, solange Libre Panel läuft.",
+    "Apply to cooler": "Auf dem Kühler anzeigen",
+    "CPS layouts": "CPS-Layouts",
+    "Center crop": "Ausschnitt zentrieren",
+    "Crop area": "Bildausschnitt",
+    "Display readings": "Angezeigte Messwerte",
+    "Drag the frame to move it. Drag its corner to resize.": "Den Rahmen zum Verschieben ziehen. Die Ecke ziehen, um die Größe zu ändern.",
+    "First reading": "Erster Messwert",
+    "GT360M display": "GT360M-Anzeige",
+    "Hide window and keep the display running": "Fenster ausblenden und Anzeige weiter aktualisieren",
+    "Image export failed.": "Bildexport fehlgeschlagen.",
+    "Large reading": "Großer Messwert",
+    "Memory usage": "Speicherauslastung",
+    "Minimize": "Minimieren",
+    "Minimize to taskbar": "In die Taskleiste minimieren",
+    "My GT360M": "Mein GT360M",
+    "Panel preview": "Panelvorschau",
+    "Quit and stop display updates": "Beenden und Anzeige nicht mehr aktualisieren",
+    "Save your changes in Design first.": "Speichere zuerst deine Änderungen im Entwurf.",
+    "Second reading": "Zweiter Messwert",
+    "Side gauges": "Seitliche Anzeigen",
+    "Temperature strip": "Temperaturleiste",
+    "The saved wallpaper could not be loaded.": "Das gespeicherte Hintergrundbild konnte nicht geladen werden.",
+    "Upload picture": "Bild hochladen",
+    "Use CPS wallpaper": "CPS-Hintergrundbild verwenden",
+    "Wallpaper": "Hintergrundbild",
+    "Wallpaper only": "Nur Hintergrundbild",
+    "When closed": "Beim Schließen",
+    "When minimized": "Beim Minimieren",
     "For the panel chosen at the top; choose another there for its own logo and clip.": "Für das oben gewählte Panel; wähle dort ein anderes für dessen eigenes Logo und Clip.",
     "No weather set up": "Kein Wetter eingerichtet",
     "Without weather": "Ohne Wetter",

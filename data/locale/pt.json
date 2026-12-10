@@ -1,5 +1,39 @@
 {
   "messages": {
+
+
+
+
+
+    "Streams JPEG frames to the pump-head LCD. Close CPS-Display while Libre Panel is running.": "Envia imagens JPEG à tela da bomba. Feche o CPS-Display enquanto o Libre Panel estiver em execução.",
+    "Apply to cooler": "Exibir no cooler",
+    "CPS layouts": "Layouts CPS",
+    "Center crop": "Centralizar corte",
+    "Crop area": "Área de corte",
+    "Display readings": "Leituras exibidas",
+    "Drag the frame to move it. Drag its corner to resize.": "Arraste o quadro para movê-lo. Arraste o canto para ajustar o tamanho.",
+    "First reading": "Primeira leitura",
+    "GT360M display": "Tela do GT360M",
+    "Hide window and keep the display running": "Ocultar a janela e continuar atualizando a tela",
+    "Image export failed.": "Falha ao exportar a imagem.",
+    "Large reading": "Leitura ampliada",
+    "Memory usage": "Uso de memória",
+    "Minimize": "Minimizar",
+    "Minimize to taskbar": "Minimizar para a barra de tarefas",
+    "My GT360M": "Meu GT360M",
+    "Panel preview": "Prévia do painel",
+    "Quit and stop display updates": "Sair e parar de atualizar a tela",
+    "Save your changes in Design first.": "Salve primeiro as alterações em Design.",
+    "Second reading": "Segunda leitura",
+    "Side gauges": "Indicadores laterais",
+    "Temperature strip": "Faixa de temperaturas",
+    "The saved wallpaper could not be loaded.": "Não foi possível carregar o papel de parede salvo.",
+    "Upload picture": "Carregar imagem",
+    "Use CPS wallpaper": "Usar papel de parede do CPS",
+    "Wallpaper": "Papel de parede",
+    "Wallpaper only": "Somente papel de parede",
+    "When closed": "Ao fechar",
+    "When minimized": "Ao minimizar",
     "For the panel chosen at the top; choose another there for its own logo and clip.": "Para o painel escolhido no topo; escolha outro lá para o logo e o clipe dele.",
     "No weather set up": "Nenhum clima configurado",
     "Without weather": "Sem clima",

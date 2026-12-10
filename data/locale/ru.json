@@ -1,5 +1,39 @@
 {
   "messages": {
+
+
+
+
+
+    "Streams JPEG frames to the pump-head LCD. Close CPS-Display while Libre Panel is running.": "Передаёт изображения JPEG на экран помпы. Закройте CPS-Display на время работы Libre Panel.",
+    "Apply to cooler": "Показать на экране кулера",
+    "CPS layouts": "Макеты CPS",
+    "Center crop": "Центрировать область",
+    "Crop area": "Область кадрирования",
+    "Display readings": "Показания на экране",
+    "Drag the frame to move it. Drag its corner to resize.": "Перетащите рамку, чтобы переместить её. Потяните за угол, чтобы изменить размер.",
+    "First reading": "Первый показатель",
+    "GT360M display": "Экран GT360M",
+    "Hide window and keep the display running": "Скрыть окно и продолжить обновление экрана",
+    "Image export failed.": "Не удалось экспортировать изображение.",
+    "Large reading": "Крупный показатель",
+    "Memory usage": "Использование памяти",
+    "Minimize": "Свернуть",
+    "Minimize to taskbar": "Свернуть на панель задач",
+    "My GT360M": "Мой GT360M",
+    "Panel preview": "Предпросмотр экрана",
+    "Quit and stop display updates": "Выйти и остановить обновление экрана",
+    "Save your changes in Design first.": "Сначала сохраните изменения в редакторе.",
+    "Second reading": "Второй показатель",
+    "Side gauges": "Боковые индикаторы",
+    "Temperature strip": "Полоса температур",
+    "The saved wallpaper could not be loaded.": "Не удалось загрузить сохранённый фон.",
+    "Upload picture": "Загрузить изображение",
+    "Use CPS wallpaper": "Использовать фон CPS",
+    "Wallpaper": "Фон",
+    "Wallpaper only": "Только фон",
+    "When closed": "При закрытии",
+    "When minimized": "При сворачивании",
     "For the panel chosen at the top; choose another there for its own logo and clip.": "Для панели, выбранной вверху; чтобы задать логотип и клип другой панели, выберите её там.",
     "No weather set up": "Погода не настроена",
     "Without weather": "Без погоды",

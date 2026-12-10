@@ -939,3 +939,46 @@ def test_offline_the_community_themes_say_so_quietly(app_url, isolated_home):  #
         note = page.locator(".community-themes .community-note")
         expect(note).to_have_text("The community themes cannot be reached right now.")
         expect(page.locator(".toast.error")).to_have_count(0)
+
+
+def test_gt360m_crop_and_readings_survive_reopening(app_url, isolated_home):  # noqa: F811
+    """Moving a 4:3 crop and editing the second slot must survive applying the theme."""
+    from PIL import Image
+
+    sample = Image.new("RGB", (640, 240), "#125478")
+    isolated_home.mkdir(parents=True, exist_ok=True)
+    upload = isolated_home / "wide.png"
+    sample.save(upload)
+    for layout in ("strip", "side", "large", "photo"):
+        folder = isolated_home / "themes" / f"gt360m-cps-{layout}"
+        folder.mkdir(parents=True)
+        sample.resize((320, 240)).save(folder / "wallpaper.png")
+        theme = {
+            "format": "libre-panel-theme/1", "name": layout,
+            "display": {"model": "pccooler-gt360m", "width": 320, "height": 240}, "widgets": [],
+        }
+        (folder / "theme.json").write_text(json.dumps(theme), encoding="utf-8")
+    choose_theme(isolated_home, "gt360m-cps-strip")
+    with browser_page(app_url, "home/gt360m", allow=PICTURE) as page:
+        page.locator(".gt-editor input[type=file]").set_input_files(upload)
+        frame = page.locator(".gt-crop")
+        frame.wait_for()
+        frame.focus()
+        frame.press("Shift+ArrowRight")
+        page.locator(".gt-slot select").nth(0).select_option("")
+        page.locator(".gt-slot select").nth(1).select_option("gpu.load")
+        page.get_by_role("button", name="Apply to cooler").click()
+        folder = isolated_home / "themes" / "gt360m-personal"
+        page.wait_for_url("**/#/home")
+        theme = json.loads((folder / "theme.json").read_text(encoding="utf-8"))
+        image = theme["widgets"][0]["src"]
+        assert image.endswith("-170-0-320-240.png")
+        with Image.open(folder / image) as cropped:
+            assert cropped.size == (320, 240)
+        assert [w["id"] for w in theme["widgets"] if w["id"].startswith("reading-")] == [
+            "reading-1-gpu-load"
+        ]
+        page.evaluate("location.hash = '#/home/gt360m'")
+        frame.wait_for()
+        expect(page.locator(".gt-slot select").nth(0)).to_have_value("")
+        expect(page.locator(".gt-slot select").nth(1)).to_have_value("gpu.load")

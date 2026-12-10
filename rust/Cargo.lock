@@ -1360,6 +1360,7 @@ version = "0.1.0"
 dependencies = [
  "embed-resource",
  "getrandom",
+ "gtk",
  "libc",
  "lp-config",
  "lp-decode",

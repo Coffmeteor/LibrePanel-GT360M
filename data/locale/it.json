@@ -1,5 +1,39 @@
 {
   "messages": {
+
+
+
+
+
+    "Streams JPEG frames to the pump-head LCD. Close CPS-Display while Libre Panel is running.": "Invia immagini JPEG allo schermo della pompa. Chiudi CPS-Display mentre Libre Panel è in esecuzione.",
+    "Apply to cooler": "Mostra sul dissipatore",
+    "CPS layouts": "Layout CPS",
+    "Center crop": "Centra ritaglio",
+    "Crop area": "Area di ritaglio",
+    "Display readings": "Valori visualizzati",
+    "Drag the frame to move it. Drag its corner to resize.": "Trascina il riquadro per spostarlo e l’angolo per ridimensionarlo.",
+    "First reading": "Primo valore",
+    "GT360M display": "Schermo GT360M",
+    "Hide window and keep the display running": "Nascondi la finestra e continua ad aggiornare lo schermo",
+    "Image export failed.": "Esportazione dell’immagine non riuscita.",
+    "Large reading": "Valore grande",
+    "Memory usage": "Utilizzo memoria",
+    "Minimize": "Riduci a icona",
+    "Minimize to taskbar": "Riduci nella barra delle applicazioni",
+    "My GT360M": "Il mio GT360M",
+    "Panel preview": "Anteprima del pannello",
+    "Quit and stop display updates": "Esci e interrompi gli aggiornamenti dello schermo",
+    "Save your changes in Design first.": "Salva prima le modifiche nella vista di progettazione.",
+    "Second reading": "Secondo valore",
+    "Side gauges": "Indicatori laterali",
+    "Temperature strip": "Barra delle temperature",
+    "The saved wallpaper could not be loaded.": "Impossibile caricare lo sfondo salvato.",
+    "Upload picture": "Carica immagine",
+    "Use CPS wallpaper": "Usa sfondo CPS",
+    "Wallpaper": "Sfondo",
+    "Wallpaper only": "Solo sfondo",
+    "When closed": "Alla chiusura",
+    "When minimized": "Alla riduzione a icona",
     "For the panel chosen at the top; choose another there for its own logo and clip.": "Per il pannello scelto in alto; per il logo e il clip di un altro pannello, sceglierlo lì.",
     "No weather set up": "Meteo non configurato",
     "Without weather": "Senza meteo",
