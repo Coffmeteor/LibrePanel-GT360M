@@ -16,7 +16,7 @@ const MAX_HEADERS: usize = 100;
 const MAX_DISCARDED: u64 = 10 * 1024 * 1024;
 
 const CONTENT_SECURITY: &str =
-    "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'";
+    "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self'";
 
 /// http.HTTPStatus: a status's phrase and what it means (for an error's page).
 pub fn status_words(status: u16) -> (&'static str, &'static str) {

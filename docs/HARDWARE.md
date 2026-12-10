@@ -375,6 +375,18 @@ Move and resize the 4:3 crop box to select the 320×240 output. **Apply to coole
 the display to the chosen preset or saves the edited result as **My GT360M**. Reopening
 the personal theme restores the source image and crop for further editing.
 
+On Linux the GT360M queues its heartbeat reply separately from JPEG writes. Its USB
+IN polling interval is 4096 ms. Waiting synchronously for the reply stalled frames for
+about three seconds. Short transfer checks reached 5, 10, 15 and 20 FPS. During a
+30 FPS run the LCD stopped responding even to USB enumeration. The application limits
+this model to 15 FPS pending longer tests. USB transfer rates do not measure visible FPS.
+
+Choose an animated GIF or H.264 MP4 under **GT360M display** for a looping, center-cropped
+wallpaper with optional readings. Install FFmpeg for MP4 playback. The frame rate setting
+affects all themes and is separate from sensor polling. At 1 FPS animations are disabled.
+Still images retain the adjustable crop. If the LCD disappears from USB and a normal
+restart fails, shut down and disconnect power briefly before starting again.
+
 The artwork comes from the manufacturer’s [CPS-Display package](https://cpspccooler.com/software/).
 To install the four user presets from an extracted package, run
 `python3 tools/install_gt360m_presets.py /path/to/resources/static/mcu`.

@@ -719,6 +719,7 @@ impl Settings<'_> {
                     ("json", json_sources(&config)),
                 ]),
             ),
+            ("fps", Value::int(config.fps)),
             ("refresh_ms", whole_of(&config.refresh_ms)),
             (
                 "weather",
@@ -2570,6 +2571,7 @@ fn rule(
         "video.pixels" => choice(name, value, &c::PIXELS),
         "video.local_clip" => a_text(name, value, 200),
         "video.ffmpeg" => a_text(name, value, 260),
+        "fps" => whole(name, value, 1, 60),
         "refresh_ms" => whole(name, value, 100, 3_600_000),
         "check_updates" | "allow_notify" | "tray_icon" | "light_colours" | "graph_steps"
         | "hotkeys.enabled" | "weather.enabled" => flag(name, value),

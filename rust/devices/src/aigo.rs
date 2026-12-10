@@ -217,6 +217,8 @@ struct Link {
     reports: Option<HidReports>,
     number: i64,
     answer_timeout_ms: u64,
+    async_heartbeat: bool,
+    pending_reply: Option<u8>,
     clock: Clock,
     pause_s: f64,
     label: String,
@@ -282,12 +284,41 @@ impl Link {
         Ok(())
     }
 
+    // GT360M polls IN every 4096 ms. Leave the reply queued in the USB stack
+    // while OUT carries JPEGs. At the next 5 s tick the reply should be ready.
+    fn beat(&mut self) -> std::result::Result<(), Asked> {
+        let body = Some(r#"{"heartbeat":1}"#);
+        if self.async_heartbeat {
+            if let (Some(io), Some(reports)) = (self.io.as_mut(), self.reports.as_ref()) {
+                if let Some(input) = reports.into {
+                    if let Some(previous) = self.pending_reply.take() {
+                        let reply = io.finish_reply(previous, 10).map_err(Asked::Usb)?;
+                        if !unframed(&reply).is_some_and(|s| done(&s, self.number - 1)) {
+                            return Err(Asked::Said(DeviceError("invalid heartbeat reply".into())));
+                        }
+                    }
+                    if io.queue_reply(input, REPORT).map_err(Asked::Usb)? {
+                        self.pending_reply = Some(input);
+                        let msg = command("STATE all 1", self.number, body, (self.clock)())
+                            .map_err(Asked::Said)?;
+                        reports
+                            .write(io.as_mut(), &msg, WRITE_TIMEOUT_MS)
+                            .map_err(Asked::Usb)?;
+                        self.number += 1;
+                        return Ok(());
+                    }
+                }
+            }
+        }
+        self.ask("STATE all 1", body).map(|_| ())
+    }
+
     /// The keeper's: the heartbeat, every 5 seconds.
     fn heartbeat(link: &mut Link) -> Result<()> {
         if link.io.is_none() {
             return Ok(());
         }
-        match link.ask("STATE all 1", Some(r#"{"heartbeat":1}"#)) {
+        match link.beat() {
             Ok(_) => Ok(()),
             Err(why) => Err(link.stopped(&why)),
         }
@@ -344,6 +375,8 @@ impl Aigo {
                     reports: None,
                     number: 0,
                     // The GT360M interrupt IN endpoint polls once every 4096 ms.
+                    async_heartbeat: model.id == GT360M_MODEL,
+                    pending_reply: None,
                     answer_timeout_ms: if model.id == GT360M_MODEL {
                         6000
                     } else {
@@ -579,6 +612,9 @@ impl Driver for Aigo {
         let io = self.keeper.with(|kept| {
             let link = &mut kept.inner;
             if link.io.is_some() {
+                if let (Some(input), Some(io)) = (link.pending_reply.take(), link.io.as_mut()) {
+                    let _ = io.finish_reply(input, 10);
+                }
                 // (the screen back to its own)
                 let _ = link.ask("POST realtimeDisplay 1", Some(r#"{"enable":false}"#));
             }
@@ -639,6 +675,15 @@ mod tests {
     }
 
     impl UsbIo for Made {
+        fn queue_reply(&mut self, endpoint: u8, size: usize) -> UsbResult<bool> {
+            assert_eq!((endpoint, size), (0x81, REPORT));
+            assert!(self.answers.is_empty());
+            Ok(true)
+        }
+        fn finish_reply(&mut self, endpoint: u8, timeout: u64) -> UsbResult<Vec<u8>> {
+            self.read(endpoint, REPORT, timeout)
+        }
+
         fn product(&mut self) -> String {
             "Aigo USB Device".into()
         }
@@ -869,6 +914,26 @@ mod tests {
         let mut awake = Made::new(&written);
         awake.refuse = Some("power");
         opened(awake).unwrap().close();
+    }
+
+    #[test]
+    fn gt360m_keeps_out_available_between_heartbeat_and_reply() {
+        let written = Arc::new(Mutex::new(Vec::new()));
+        let mut screen = Aigo::new(find_model(GT360M_MODEL));
+        screen.set_clock(at, 0.0);
+        screen.open_on(Box::new(Made::new(&written))).unwrap();
+        screen.keeper.with(|kept| {
+            let link = &mut kept.inner;
+            Link::heartbeat(link).unwrap();
+            assert_eq!(link.pending_reply, Some(0x81));
+            link.picture(&numbered_pieces(&[1, 2, 3], 1)).unwrap();
+            Link::heartbeat(link).unwrap();
+            assert_eq!(link.pending_reply, Some(0x81));
+        });
+        screen.close();
+        screen
+            .keeper
+            .with(|kept| assert!(kept.inner.pending_reply.is_none()));
     }
 
     #[test]

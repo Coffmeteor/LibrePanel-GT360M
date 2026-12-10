@@ -64,6 +64,14 @@ pub type UsbResult<T> = std::result::Result<T, UsbError>;
 
 /// What a driver asks of its USB screen (pyusb's device as the drivers use it).
 pub trait UsbIo: Send {
+    /// Optional queued interrupt IN. Only one reply may be outstanding per endpoint.
+    fn queue_reply(&mut self, _endpoint: u8, _size: usize) -> UsbResult<bool> {
+        Ok(false)
+    }
+    fn finish_reply(&mut self, _endpoint: u8, _timeout_ms: u64) -> UsbResult<Vec<u8>> {
+        Err(UsbError::Other("no queued reply".into()))
+    }
+
     /// the product string (none where it cannot be asked)
     fn product(&mut self) -> String;
     /// the interfaces of its configuration
@@ -503,6 +511,33 @@ fn control_type(request_type: u8) -> (ControlType, Recipient) {
 }
 
 impl UsbIo for NusbIo {
+    fn queue_reply(&mut self, endpoint: u8, size: usize) -> UsbResult<bool> {
+        let Endpoint::InterruptIn(input) = self.endpoint(endpoint)? else {
+            return Ok(false);
+        };
+        if input.pending() != 0 {
+            return Err(UsbError::Busy);
+        }
+        let packet = input.max_packet_size().max(1);
+        input.submit(Buffer::new(size.div_ceil(packet) * packet));
+        Ok(true)
+    }
+
+    fn finish_reply(&mut self, endpoint: u8, timeout_ms: u64) -> UsbResult<Vec<u8>> {
+        let Endpoint::InterruptIn(input) = self.endpoint(endpoint)? else {
+            return Err(UsbError::Other("expected interrupt IN".into()));
+        };
+        let Some(done) = input.wait_next_complete(Duration::from_millis(timeout_ms)) else {
+            input.cancel_all();
+            // Drain the cancellation before another blocking transfer uses this endpoint.
+            while input.pending() != 0 {
+                input.wait_next_complete(Duration::from_millis(100));
+            }
+            return Err(UsbError::Timeout);
+        };
+        Ok(done.into_result().map_err(transfer_error)?.into_vec())
+    }
+
     fn product(&mut self) -> String {
         self.product.clone()
     }
