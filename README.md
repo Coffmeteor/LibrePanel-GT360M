@@ -1,3 +1,29 @@
+# Libre Panel for PCCOOLER GT360M
+
+An independent Ubuntu edition of [Libre Panel](https://github.com/syntensa/libre-panel) for the **GT360M 2.8-inch LCD** (320×240, USB HID `1d6b:013d`). Tested on real hardware with Ubuntu 26.04 LTS. It controls the display only. The GT360 uses a different USB protocol.
+
+**[Download the Ubuntu x86-64 release](https://github.com/Coffmeteor/LibrePanel-GT360M/releases/latest)**
+
+### Install
+
+Extract the Linux archive, open a terminal in the extracted folder, and run:
+
+```sh
+sudo apt install libwebkit2gtk-4.1-0 libayatana-appindicator3-1
+./install.sh
+```
+
+The installer adds a per-user launcher and a USB permission rule for this LCD. Run it as your normal account. Only the rule installation needs sudo. Close other LCD controllers first. Open **Libre Panel GT360M** in the application menu. Allow about 20 seconds for the first connection.
+
+- **Start → GT360M display** offers side readouts, a bottom strip, one large reading, or wallpaper only. Drag and resize the crop box to frame a local photo. Choose the readings, then apply.
+- **Settings → Start and system** controls automatic login startup, the tray icon, and what happens on minimize or close. GNOME tray icons need AppIndicators.
+- The four presets ship with a neutral background. Manufacturer artwork can be imported locally using the [preset installer](docs/HARDWARE.md#pccooler-gt360m) before first installation. Existing user themes and settings are preserved. In an existing installation select the GT360M under Panel settings.
+- Build from source using the [upstream build instructions](CONTRIBUTING.md) and run `python3 tools/install_gt360m_presets.py` with Pillow and Node.js installed. The GT360M changes are on the `gt360m-display` branch. Use this fork’s releases for updates.
+
+The original project documentation follows. Its upstream downloads may differ from this edition.
+
+---
+
 <p align="right"><sub><b>English</b> · <a href="README.de.md">Deutsch</a></sub></p>
 
 <p>
