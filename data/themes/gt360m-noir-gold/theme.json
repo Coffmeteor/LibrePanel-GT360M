@@ -1,0 +1,229 @@
+{
+  "format": "libre-panel-theme/1",
+  "name": "GT360M · 黑金典藏 Noir",
+  "author": "GT360M Minimal",
+  "description": "奢华腕表黑金极简：哑光黑底、香槟金细弧、无卡片框、优雅留白。",
+  "display": {
+    "model": "pccooler-gt360m",
+    "orientation": "landscape",
+    "width": 320,
+    "height": 240
+  },
+  "palette": {
+    "bg": "#050506",
+    "bg2": "#050506",
+    "surface": "#050506",
+    "line": "#23201A",
+    "track": "#1C1A16",
+    "text": "#F4EFE6",
+    "text2": "#B8AE9E",
+    "text3": "#736B5E",
+    "dim": "#47423A",
+    "accent": "#D4AF37",
+    "cpu": "#D4AF37",
+    "gpu": "#E5D3B3",
+    "mem": "#B8AE9E",
+    "disk": "#B8AE9E",
+    "net": "#D4AF37",
+    "warn": "#E09F3E",
+    "crit": "#D64545"
+  },
+  "font": "builtin:Barlow-Medium",
+  "background": {
+    "color": "@bg",
+    "image": null
+  },
+  "refresh_ms": 1000,
+  "animation": {
+    "smoothing_ms": 400
+  },
+  "style": {
+    "card": "glass",
+    "radius": 0,
+    "glow": 0.15,
+    "backdrop": "flat",
+    "display_font": "builtin:Barlow-SemiBold",
+    "text_font": "builtin:Barlow-Medium",
+    "card_opacity": 0.8
+  },
+  "widgets": [
+    {
+      "type": "rect",
+      "id": "bg",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "color": "#050506"
+    },
+    {
+      "type": "clock",
+      "id": "clk",
+      "x": 160,
+      "y": 14,
+      "format": "%H:%M",
+      "font": "builtin:Barlow-SemiBold",
+      "font_size": 28,
+      "color": "@text",
+      "align": "center",
+      "letter_spacing": 2
+    },
+    {
+      "type": "rect",
+      "id": "top-rule",
+      "x": 136,
+      "y": 50,
+      "w": 48,
+      "h": 1,
+      "color": "@accent"
+    },
+    {
+      "type": "gauge",
+      "id": "gc",
+      "x": 28,
+      "y": 64,
+      "w": 112,
+      "h": 112,
+      "sensor": "cpu.temp",
+      "min": 20,
+      "max": 100,
+      "start_angle": 145,
+      "end_angle": 395,
+      "thickness": 3,
+      "color": "@cpu",
+      "background": "@track"
+    },
+    {
+      "type": "text",
+      "id": "lc",
+      "x": 84,
+      "y": 88,
+      "text": "CPU",
+      "font": "builtin:Barlow-Medium",
+      "font_size": 10,
+      "color": "@accent",
+      "align": "center",
+      "letter_spacing": 2
+    },
+    {
+      "type": "metric",
+      "id": "vc",
+      "x": 84,
+      "y": 102,
+      "sensor": "cpu.temp",
+      "format": "{value:.0f}°",
+      "font": "builtin:Barlow-SemiBold",
+      "font_size": 34,
+      "color": "@text",
+      "align": "center"
+    },
+    {
+      "type": "metric",
+      "id": "pc",
+      "x": 84,
+      "y": 142,
+      "sensor": "cpu.power",
+      "format": "{value:.0f}W",
+      "font": "builtin:Barlow-Medium",
+      "font_size": 11,
+      "color": "@text3",
+      "align": "center"
+    },
+    {
+      "type": "gauge",
+      "id": "gg",
+      "x": 180,
+      "y": 64,
+      "w": 112,
+      "h": 112,
+      "sensor": "gpu.temp",
+      "min": 20,
+      "max": 95,
+      "start_angle": 145,
+      "end_angle": 395,
+      "thickness": 3,
+      "color": "@gpu",
+      "background": "@track"
+    },
+    {
+      "type": "text",
+      "id": "lg",
+      "x": 236,
+      "y": 88,
+      "text": "GPU",
+      "font": "builtin:Barlow-Medium",
+      "font_size": 10,
+      "color": "@text2",
+      "align": "center",
+      "letter_spacing": 2
+    },
+    {
+      "type": "metric",
+      "id": "vg",
+      "x": 236,
+      "y": 102,
+      "sensor": "gpu.temp",
+      "format": "{value:.0f}°",
+      "font": "builtin:Barlow-SemiBold",
+      "font_size": 34,
+      "color": "@text",
+      "align": "center"
+    },
+    {
+      "type": "metric",
+      "id": "pg",
+      "x": 236,
+      "y": 142,
+      "sensor": "gpu.power",
+      "format": "{value:.0f}W",
+      "font": "builtin:Barlow-Medium",
+      "font_size": 11,
+      "color": "@text3",
+      "align": "center"
+    },
+    {
+      "type": "rect",
+      "id": "br",
+      "x": 24,
+      "y": 192,
+      "w": 272,
+      "h": 1,
+      "color": "@line"
+    },
+    {
+      "type": "metric",
+      "id": "bp",
+      "x": 24,
+      "y": 204,
+      "sensor": "fan.lpc.fan_7",
+      "format": "PUMP {value:.0f}",
+      "font": "builtin:Barlow-Medium",
+      "font_size": 12,
+      "color": "@accent"
+    },
+    {
+      "type": "metric",
+      "id": "bf",
+      "x": 160,
+      "y": 204,
+      "sensor": "fan.lpc.fan_2",
+      "format": "FAN {value:.0f}",
+      "font": "builtin:Barlow-Medium",
+      "font_size": 12,
+      "color": "@text2",
+      "align": "center"
+    },
+    {
+      "type": "metric",
+      "id": "bm",
+      "x": 296,
+      "y": 204,
+      "sensor": "mem.load",
+      "format": "MEM {value:.0f}%",
+      "font": "builtin:Barlow-Medium",
+      "font_size": 12,
+      "color": "@text2",
+      "align": "right"
+    }
+  ]
+}
