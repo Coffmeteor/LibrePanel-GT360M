@@ -1,0 +1,76 @@
+{
+  "format": "libre-panel-theme/1",
+  "name": "GT360M · AI 助手监控 Agents",
+  "author": "GT360M 320x240 Adaptation",
+  "description": "原生 320x240 监控 Claude Code 与 Codex 工作状态、工具活动与额度，配时钟。",
+  "display": {
+    "model": "pccooler-gt360m",
+    "orientation": "landscape",
+    "width": 320,
+    "height": 240
+  },
+  "palette": {
+    "bg": "#0A0E13",
+    "bg2": "#06090D",
+    "surface": "#111822",
+    "line": "#1F2A36",
+    "track": "#1A2430",
+    "text": "#EEF4FA",
+    "text2": "#C4D0DC",
+    "text3": "#8C9BAE",
+    "dim": "#5F6E80",
+    "accent": "#2EE6D6",
+    "cpu": "#2EE6D6",
+    "gpu": "#7F9CFF",
+    "mem": "#C792FF",
+    "disk": "#5FB6FF",
+    "net": "#34D399",
+    "warn": "#F5C46B",
+    "crit": "#F87171"
+  },
+  "font": "builtin:Barlow-Medium",
+  "background": {
+    "color": "@bg",
+    "image": null
+  },
+  "refresh_ms": 1000,
+  "animation": {
+    "smoothing_ms": 400
+  },
+  "style": {
+    "card": "glass",
+    "radius": 10,
+    "glow": 0.4,
+    "backdrop": "flat",
+    "display_font": "builtin:Barlow-SemiBold",
+    "text_font": "builtin:Barlow-Medium",
+    "card_opacity": 0.85
+  },
+  "widgets": [
+    {
+      "type": "module",
+      "id": "m-ai",
+      "module": "ai",
+      "col": 0,
+      "row": 0,
+      "cols": 2,
+      "rows": 2,
+      "agent": "both"
+    },
+    {
+      "type": "module",
+      "id": "m-clk",
+      "module": "clock",
+      "col": 0,
+      "row": 2,
+      "cols": 2,
+      "rows": 1
+    }
+  ],
+  "grid": {
+    "columns": 2,
+    "rows": 3,
+    "gap": 6,
+    "margin": 6
+  }
+}

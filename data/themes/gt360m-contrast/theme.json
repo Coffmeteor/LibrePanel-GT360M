@@ -1,0 +1,91 @@
+{
+  "format": "libre-panel-theme/1",
+  "name": "GT360M · 高对比大字 Contrast",
+  "author": "GT360M 320x240 Adaptation",
+  "description": "纯黑高对比超大数字，原生 320x240 布局：CPU 温度、GPU 温度与大时钟。",
+  "display": {
+    "model": "pccooler-gt360m",
+    "orientation": "landscape",
+    "width": 320,
+    "height": 240
+  },
+  "palette": {
+    "bg": "#000000",
+    "bg2": "#000000",
+    "surface": "#000000",
+    "line": "#FFFFFF",
+    "track": "#1A2430",
+    "text": "#FFFFFF",
+    "text2": "#C4D0DC",
+    "text3": "#8C9BAE",
+    "dim": "#5F6E80",
+    "accent": "#FFD60A",
+    "cpu": "#FFD60A",
+    "gpu": "#00E5FF",
+    "mem": "#C792FF",
+    "disk": "#5FB6FF",
+    "net": "#34D399",
+    "warn": "#FF9F0A",
+    "crit": "#FF453A"
+  },
+  "font": "builtin:Barlow-Medium",
+  "background": {
+    "color": "@bg",
+    "image": null
+  },
+  "refresh_ms": 1000,
+  "animation": {
+    "smoothing_ms": 400
+  },
+  "style": {
+    "card": "outline",
+    "radius": 8,
+    "glow": 0,
+    "backdrop": "flat",
+    "display_font": "builtin:Barlow-Bold",
+    "text_font": "builtin:Barlow-SemiBold"
+  },
+  "widgets": [
+    {
+      "type": "module",
+      "id": "m-cpu",
+      "module": "huge",
+      "source": "sensor",
+      "sensor": "cpu.temp",
+      "format": "{value:.0f}°",
+      "title": "CPU",
+      "col": 0,
+      "row": 0,
+      "cols": 1,
+      "rows": 1
+    },
+    {
+      "type": "module",
+      "id": "m-gpu",
+      "module": "huge",
+      "source": "sensor",
+      "sensor": "gpu.temp",
+      "format": "{value:.0f}°",
+      "title": "GPU",
+      "col": 1,
+      "row": 0,
+      "cols": 1,
+      "rows": 1
+    },
+    {
+      "type": "module",
+      "id": "m-time",
+      "module": "clock",
+      "col": 0,
+      "row": 1,
+      "cols": 2,
+      "rows": 1
+    }
+  ],
+  "grid": {
+    "columns": 2,
+    "rows": 2,
+    "gap": 6,
+    "margin": 6
+  }
+}

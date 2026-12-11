@@ -1,0 +1,130 @@
+{
+  "format": "libre-panel-theme/1",
+  "name": "GT360M · 时钟日历 Almanac",
+  "author": "GT360M 320x240 Adaptation",
+  "description": "原生 320x240 极简时钟日历：大号时间、星期、日期、周数与底部 CPU/GPU 温度。",
+  "display": {
+    "model": "pccooler-gt360m",
+    "orientation": "landscape",
+    "width": 320,
+    "height": 240
+  },
+  "palette": {
+    "bg": "#0A0E13",
+    "bg2": "#06090D",
+    "surface": "#111822",
+    "line": "#1F2A36",
+    "track": "#1A2430",
+    "text": "#EEF4FA",
+    "text2": "#C4D0DC",
+    "text3": "#8C9BAE",
+    "dim": "#5F6E80",
+    "accent": "#2EE6D6",
+    "cpu": "#2EE6D6",
+    "gpu": "#7F9CFF",
+    "mem": "#C792FF",
+    "disk": "#5FB6FF",
+    "net": "#34D399",
+    "warn": "#F5C46B",
+    "crit": "#F87171"
+  },
+  "font": "builtin:Barlow-Medium",
+  "background": {
+    "color": "@bg",
+    "image": null
+  },
+  "refresh_ms": 1000,
+  "animation": {
+    "smoothing_ms": 400
+  },
+  "style": {
+    "card": "glass",
+    "radius": 10,
+    "glow": 0.4,
+    "backdrop": "flat",
+    "display_font": "builtin:Barlow-SemiBold",
+    "text_font": "builtin:Barlow-Medium",
+    "card_opacity": 0.85
+  },
+  "widgets": [
+    {
+      "type": "rect",
+      "id": "bg",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "color": "@bg2",
+      "color2": "@bg"
+    },
+    {
+      "type": "clock",
+      "id": "weekday",
+      "x": 160,
+      "y": 24,
+      "format": "%A · W%V",
+      "font": "builtin:Barlow-Medium",
+      "font_size": 15,
+      "color": "@accent",
+      "align": "center",
+      "uppercase": true,
+      "letter_spacing": 2
+    },
+    {
+      "type": "clock",
+      "id": "clock",
+      "x": 160,
+      "y": 54,
+      "format": "%H:%M",
+      "font": "builtin:Barlow-SemiBold",
+      "font_size": 84,
+      "color": "@text",
+      "align": "center"
+    },
+    {
+      "type": "clock",
+      "id": "date",
+      "x": 160,
+      "y": 156,
+      "format": "%Y-%m-%d",
+      "font": "builtin:Barlow-Medium",
+      "font_size": 17,
+      "color": "@text2",
+      "align": "center",
+      "letter_spacing": 1
+    },
+    {
+      "type": "rect",
+      "id": "div",
+      "x": 40,
+      "y": 190,
+      "w": 240,
+      "h": 1,
+      "color": "@line"
+    },
+    {
+      "type": "metric",
+      "id": "c-temp",
+      "x": 96,
+      "y": 202,
+      "sensor": "cpu.temp",
+      "format": "CPU {value:.0f}°C",
+      "font": "builtin:Barlow-Medium",
+      "font_size": 14,
+      "color": "@cpu",
+      "align": "center"
+    },
+    {
+      "type": "metric",
+      "id": "g-temp",
+      "x": 224,
+      "y": 202,
+      "sensor": "gpu.temp",
+      "format": "GPU {value:.0f}°C",
+      "font": "builtin:Barlow-Medium",
+      "font_size": 14,
+      "color": "@gpu",
+      "align": "center"
+    }
+  ]
+}
