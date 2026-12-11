@@ -1,5 +1,11 @@
 {
   "messages": {
+    "Upload image, GIF or MP4": "上传图片、GIF 或 MP4",
+    "Animation frame rate": "动画帧率",
+    "Applies to all themes. Static screens slow down automatically. Sensor updates are independent.": "对所有主题生效。静态画面自动降帧，传感器刷新频率独立设置。",
+    "Motion wallpapers loop with a centered 4:3 crop. MP4 requires FFmpeg.": "动态壁纸按 4:3 居中裁切并循环播放。MP4 需要 FFmpeg。",
+    "This video cannot be previewed. Try an H.264 MP4.": "无法预览该视频，请尝试 H.264 编码的 MP4。",
+
     "Streams JPEG frames to the pump-head LCD. Close CPS-Display while Libre Panel is running.": "向冷头屏幕传输 JPEG 图像。运行 Libre Panel 时请关闭 CPS-Display。",
     "Minimize": "最小化",
     "Side gauges": "侧栏双仪表",

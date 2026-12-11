@@ -217,6 +217,7 @@ struct Link {
     reports: Option<HidReports>,
     number: i64,
     answer_timeout_ms: u64,
+    send_heartbeat: bool,
     clock: Clock,
     pause_s: f64,
     label: String,
@@ -283,8 +284,10 @@ impl Link {
     }
 
     /// The keeper's: the heartbeat, every 5 seconds.
+    /// Official CPS-Display on GT360M (RTOS V1.0.3) sends zero STATE all heartbeats
+    /// and does no interrupt IN reads once POST realtimeDisplay is active.
     fn heartbeat(link: &mut Link) -> Result<()> {
-        if link.io.is_none() {
+        if link.io.is_none() || !link.send_heartbeat {
             return Ok(());
         }
         match link.ask("STATE all 1", Some(r#"{"heartbeat":1}"#)) {
@@ -349,6 +352,8 @@ impl Aigo {
                     } else {
                         ANSWER_TIMEOUT_MS
                     },
+                    // Official CPS-Display skips mid-stream heartbeats on GT360M RTOS.
+                    send_heartbeat: model.id != GT360M_MODEL,
                     clock: wall_clock,
                     pause_s: RESUME_PAUSE_S,
                     label: model.label(),

@@ -947,7 +947,19 @@ impl MainLoop {
         let own = self.config.modes.get(&mode).and_then(|mode| mode.fps);
         let video = (self.panel.as_ref().and_then(Display::stream_fps))
             .unwrap_or(self.config.device.video.fps);
-        frames_a_second(streams, self.calm(), &mode, own, video, self.config.fps)
+        let rate = frames_a_second(streams, self.calm(), &mode, own, video, self.config.fps);
+        // Official CPS-Display streams 40-49 FPS over 0x5C once mid-stream heartbeats are off;
+        // cap GT360M at 30 FPS for smooth GIF/MP4 playback with ample USB headroom.
+        if self
+            .panel
+            .as_ref()
+            .and_then(Display::model)
+            .is_some_and(|m| m.id == "pccooler-gt360m")
+        {
+            rate.min(30)
+        } else {
+            rate
+        }
     }
 
     /// The transition of a switch that begins now, where config.toml has one for it.

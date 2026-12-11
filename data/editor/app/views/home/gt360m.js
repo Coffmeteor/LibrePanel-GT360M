@@ -1,3 +1,4 @@
+import { loadSettings, saveSettings } from "../../core/settings.js";
 import {
   normalTheme,
   openTheme,
@@ -63,6 +64,28 @@ async function localImage(file) {
   const url = URL.createObjectURL(file);
   try {
     return await decode(url);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+async function motionSource(blob, ext) {
+  if (ext === "gif")
+    return { image: await localImage(blob), blob, ext, custom: true };
+  const video = document.createElement("video");
+  video.muted = true;
+  video.playsInline = true;
+  video.loop = true;
+  const url = URL.createObjectURL(blob);
+  try {
+    await new Promise((resolve, reject) => {
+      video.onloadeddata = resolve;
+      video.onerror = () =>
+        reject(Error(t("This video cannot be previewed. Try an H.264 MP4.")));
+      video.src = url;
+    });
+    video.width = video.videoWidth;
+    video.height = video.videoHeight;
+    return { image: video, blob, ext, custom: true };
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -190,13 +213,22 @@ function CropBox({ image, crop, setCrop }) {
     </button>`;
 }
 
-function Preview({ image, crop, theme, live }) {
+function Preview({ image, crop, theme, live, motion }) {
   const ref = useRef(null);
+  const media = useRef(null);
+  useEffect(() => {
+    if (!motion || !image) return;
+    media.current.replaceChildren(image);
+    if (image instanceof HTMLVideoElement) image.play().catch(() => {});
+    return () => image.remove();
+  }, [image, motion]);
   useEffect(() => {
     if (!image || !crop) return;
     const ctx = ref.current.getContext("2d");
+
     ctx.clearRect(0, 0, width, height);
-    ctx.drawImage(image, crop.x, crop.y, crop.w, crop.h, 0, 0, width, height);
+    if (!motion)
+      ctx.drawImage(image, crop.x, crop.y, crop.w, crop.h, 0, 0, width, height);
     for (const w of theme.widgets.slice(1)) {
       ctx.fillStyle = w.color;
       if (w.type === "rect") {
@@ -215,14 +247,16 @@ function Preview({ image, crop, theme, live }) {
         );
       }
     }
-  }, [image, crop, theme, live]);
-  return html`<canvas
-    class="gt-preview"
-    width="320"
-    height="240"
-    ref=${ref}
-    aria-label=${t("Panel preview")}
-  ></canvas>`;
+  }, [image, crop, theme, live, motion]);
+  return html`<div class="gt-preview">
+    <div ref=${media}></div>
+    <canvas
+      width="320"
+      height="240"
+      ref=${ref}
+      aria-label=${t("Panel preview")}
+    ></canvas>
+  </div>`;
 }
 
 export function CoolerThemes() {
@@ -237,6 +271,17 @@ export function CoolerThemes() {
   const [loading, setLoading] = useState(true),
     [custom, setCustom] = useState(false),
     [live, setLive] = useState({});
+  const [ext, setExt] = useState("");
+  const [fps, setFps] = useState(null);
+  const savedRate = useRef(null);
+  useEffect(() => {
+    if (!(image instanceof HTMLVideoElement)) return;
+    return () => {
+      image.pause();
+      image.removeAttribute("src");
+      image.load();
+    };
+  }, [image]);
   const [error, setError] = useState("");
   const serial = useRef(0),
     picker = useRef(null),
@@ -249,6 +294,7 @@ export function CoolerThemes() {
       const next = await getSource();
       if (ticket !== serial.current) return;
       sourceBlob.current = next.blob || null;
+      setExt(next.ext || "");
       setImage(next.image);
       setCrop(next.crop || cropAt(next.image.width, next.image.height, 1));
       setCustom(Boolean(next.custom));
@@ -266,37 +312,53 @@ export function CoolerThemes() {
   });
   useEffect(() => {
     load(async () => {
+      const settings = await loadSettings();
+      savedRate.current = settings?.config?.fps
+        ? Math.min(30, settings.config.fps)
+        : null;
+      setFps(savedRate.current);
       const pages = await endpoints.pages(1);
       const saved = pages.pages?.[0]?.theme || active.current;
       if (saved !== personal)
         return stock(layouts.find((l) => presetId(l) === saved) || initial);
       const { theme } = await endpoints.theme(personal);
       const bg = theme.widgets.find((w) => w.id === "wallpaper");
+      const movie =
+        /^assets\/motion-(side|strip|large|photo)-[0-9a-f]+\.(gif|mp4)$/.exec(
+          bg?.src || "",
+        );
       const m =
         /^assets\/crop-(side|strip|large|photo)-([0-9a-f]+)-(\d+)-(\d+)-(\d+)-(\d+)\.png$/.exec(
           bg?.src || "",
         );
-      if (!m) return stock(initial);
-      const [, l, hash, x, y, w, h] = m;
+      if (!m && !movie) return stock(initial);
       const response = await fetch(
-        endpoints.assetUrl(personal, "assets/source-" + hash + ".jpg"),
+        endpoints.assetUrl(
+          personal,
+          movie ? bg.src : "assets/source-" + m[2] + ".jpg",
+        ),
       );
       if (!response.ok)
         throw Error(t("The saved wallpaper could not be loaded."));
-      const blob = await response.blob(),
-        img = await localImage(blob);
+      const blob = await response.blob();
       const slotKeys = ["", ""];
       for (const widget of theme.widgets) {
         const match = /^reading-([01])-(\w+)-(\w+)$/.exec(widget.id);
         if (match) slotKeys[Number(match[1])] = match[2] + "." + match[3];
       }
+      if (movie)
+        return {
+          ...(await motionSource(blob, movie[2])),
+          layout: movie[1],
+          slots: slotKeys,
+        };
       return {
-        image: img,
+        image: await localImage(blob),
         blob,
-        layout: l,
+        layout: m[1],
         slots: slotKeys,
         custom: true,
-        crop: { x: +x, y: +y, w: +w, h: +h },
+        crop: { x: +m[3], y: +m[4], w: +m[5], h: +m[6] },
       };
     });
     let mounted = true;
@@ -318,6 +380,12 @@ export function CoolerThemes() {
   async function upload(file) {
     if (!file) return;
     await load(async () => {
+      const motion = /\.(gif|mp4)$/i.exec(file.name);
+      if (motion) {
+        const source = await motionSource(file, motion[1].toLowerCase());
+        if (fps === 1) setFps(24);
+        return source;
+      }
       const img = await localImage(file);
       const scale = Math.min(1, 4096 / Math.max(img.width, img.height));
       const c = canvas(
@@ -340,9 +408,16 @@ export function CoolerThemes() {
     setBusy(true);
     setError("");
     try {
+      async function applyRate() {
+        if (fps == null || fps === savedRate.current) return true;
+        if (!(await saveSettings({ fps }))) return false;
+        savedRate.current = fps;
+        return true;
+      }
       // Native presets already contain their wallpaper and default sensor choices.
       if (!custom && slots.every((s, i) => s === defaults[i])) {
-        if (await showOnPanel(presetId(layout))) navigate("home");
+        if ((await applyRate()) && (await showOnPanel(presetId(layout))))
+          navigate("home");
         return;
       }
       if (store.get().dirty && store.get().doc?.id === personal)
@@ -359,7 +434,9 @@ export function CoolerThemes() {
         y = clamp(Math.round(crop.y), 0, image.height - 1);
       const w = clamp(Math.round(crop.w), 1, image.width - x),
         h = clamp(Math.round(crop.h), 1, image.height - y);
-      const name = ["crop", layout, hash, x, y, w, h].join("-") + ".png";
+      const name = ext
+        ? ["motion", layout, hash].join("-") + "." + ext
+        : ["crop", layout, hash, x, y, w, h].join("-") + ".png";
       const out = canvas(width, height);
       out.getContext("2d").drawImage(image, x, y, w, h, 0, 0, width, height);
       const target = makeTheme(
@@ -369,11 +446,12 @@ export function CoolerThemes() {
         t("My GT360M"),
         info,
       );
+      if (ext) target.widgets[0].fit = "cover";
       if (!(await endpoints.themes()).some((e) => e.id === personal)) {
         await endpoints.saveTheme(personal, { ...target, widgets: [] });
       }
       const assets = new Set(await endpoints.assets(personal));
-      if (!assets.has("assets/" + sourceName)) {
+      if (!ext && !assets.has("assets/" + sourceName)) {
         await endpoints.uploadAsset(
           personal,
           sourceName,
@@ -384,9 +462,10 @@ export function CoolerThemes() {
         await endpoints.uploadAsset(
           personal,
           name,
-          await (await toBlob(out)).arrayBuffer(),
+          await (ext ? blob : await toBlob(out)).arrayBuffer(),
         );
       }
+      if (!(await applyRate())) return;
       await endpoints.saveTheme(personal, target, personal);
       await refreshThemes();
       if (await showOnPanel(personal)) {
@@ -429,12 +508,12 @@ export function CoolerThemes() {
           <h2>${t("Wallpaper")}</h2>
           <div class="gt-actions">
             <button class="btn" onClick=${() => picker.current.click()}>
-              ${t("Upload picture")}
+              ${t("Upload image, GIF or MP4")}
             </button>
             <input
               ref=${picker}
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,.mp4,.gif"
               hidden
               onChange=${(e) => {
                 const f = e.currentTarget.files[0];
@@ -447,7 +526,31 @@ export function CoolerThemes() {
               ${t("Use CPS wallpaper")}
             </button>`}
           </div>
+          ${fps !== null &&
+          html`<label class="gt-rate"
+              >${t("Animation frame rate")}
+              <select
+                value=${fps}
+                onChange=${(e) => setFps(Number(e.currentTarget.value))}
+              >
+                ${[...new Set([1, 5, 10, 15, 24, 30, fps])]
+                  .sort((a, b) => a - b)
+                  .map((n) => html`<option value=${n}>${n} FPS</option>`)}
+              </select></label
+            >
+            <p>
+              ${t(
+                "Applies to all themes. Static screens slow down automatically. Sensor updates are independent.",
+              )}
+            </p>`}
+          ${ext &&
+          html`<p>
+            ${t(
+              "Motion wallpapers loop with a centered 4:3 crop. MP4 requires FFmpeg.",
+            )}
+          </p>`}
           ${custom &&
+          !ext &&
           image &&
           html`<p>
               ${t("Drag the frame to move it. Drag its corner to resize.")}
@@ -477,7 +580,13 @@ export function CoolerThemes() {
         </section>
         <section>
           <h2>${t("Panel preview")} <small>320 × 240</small></h2>
-          <${Preview} image=${image} crop=${crop} theme=${theme} live=${live} />
+          <${Preview}
+            motion=${ext}
+            image=${image}
+            crop=${crop}
+            theme=${theme}
+            live=${live}
+          />
         </section>
       </div>
     </fieldset>
